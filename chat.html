@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Violent Online Chat</title>
+<style>
+  @import url('https://googleapis.com');
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; }
+  body { background: transparent; overflow: hidden; }
+
+  .chat-wrap { position: fixed; top: 20px; left: 24px; width: 450px; display: flex; flex-direction: column; gap: 7px; }
+  .chat-box {
+    width: 100%; height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 8px;
+    background: linear-gradient(180deg, rgba(12,14,18,0.25) 0%, rgba(12,14,18,0.65) 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 100%);
+  }
+  .chat-box::-webkit-scrollbar { width: 4px; }
+  .chat-box::-webkit-scrollbar-thumb { background: rgba(255, 158, 0, 0.45); border-radius: 4px; }
+
+  .msg { font-size: 12.5px; font-weight: 600; line-height: 1.35; color: #f1f3f5; text-shadow: 0 1px 3px rgba(0,0,0,0.95); word-wrap: break-word; }
+  .ts { color: #8c93a0; font-size: 11px; font-weight: 700; margin-right: 4px; }
+  .tag { display: inline-block; font-size: 9.5px; font-weight: 800; padding: 1px 6px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+  .tag-plat { background: linear-gradient(135deg, #9d4edd, #5a189a); color: #fff; }
+  .tag-gold { background: linear-gradient(135deg, #ffbe0b, #fb5607); color: #111; }
+  .tag-silv { background: linear-gradient(135deg, #e0e1dd, #9aa5b1); color: #111; }
+  .tag-plr  { background: rgba(255,255,255,0.15); color: #e9ecef; }
+  .tag-adm  { background: #ff3b3b; color: #fff; }
+
+  .input-row { display: none; align-items: center; gap: 6px; background: rgba(12, 14, 18, 0.88); padding: 6px 8px; border-radius: 7px; border: 1px solid rgba(255, 158, 0, 0.45); }
+  .mode-btn { background: linear-gradient(135deg, #ffbe0b, #ff6d00); color: #111; border: none; border-radius: 4px; padding: 4px 8px; font-size: 10px; font-weight: 900; cursor: pointer; min-width: 38px; }
+  .chat-input { flex: 1; background: transparent; border: none; outline: none; color: #fff; font-size: 12.5px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="chat-wrap">
+  <div class="chat-box" id="chatBox"></div>
+  <div class="input-row" id="inputRow">
+    <button class="mode-btn" id="modeBtn" onclick="switchMode()">IC</button>
+    <input class="chat-input" id="chatInput" type="text" maxlength="128" placeholder="Введите сообщение или /команду...">
+  </div>
+</div>
+<script>
+  const box = document.getElementById('chatBox'), input = document.getElementById('chatInput'), row = document.getElementById('inputRow');
+  const modes = ['IC', '/n', '/vr']; let mIdx = 0;
+
+  function switchMode() {
+    mIdx = (mIdx + 1) % modes.length;
+    const m = modes[mIdx];
+    document.getElementById('modeBtn').innerText = m;
+    input.placeholder = m === '/n' ? 'НонРП сообщение...' : (m === '/vr' ? 'Сообщение в VIP-чат...' : 'Введите сообщение или /команду...');
+    input.focus();
+  }
+
+  function formatTags(t) {
+    return t
+      .replace(/\[А\]|\[A\]|\[ADMIN\]/gi, '<span class="tag tag-adm">ADMIN</span>')
+      .replace(/\[Platinum\]/gi, '<span class="tag tag-plat">PLATINUM</span>')
+      .replace(/\[Gold\]/gi, '<span class="tag tag-gold">GOLD</span>')
+      .replace(/\[Silver\]/gi, '<span class="tag tag-silv">SILVER</span>')
+      .replace(/\[Игрок\]/gi, '<span class="tag tag-plr">ИГРОК</span>');
+  }
+
+  function addMessage(rawText, color = '#f1f3f5') {
+    const now = new Date(), p = n => String(n).padStart(2, '0');
+    const div = document.createElement('div');
+    div.className = 'msg'; div.style.color = color;
+    div.innerHTML = `<span class="ts">[${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}]</span>${formatTags(rawText)}`;
+    box.appendChild(div);
+    if (box.children.length > 60) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function toggleInput(open) {
+    row.style.display = open ? 'flex' : 'none';
+    if (open) { input.value = ''; input.focus(); }
+  }
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Tab') { e.preventDefault(); switchMode(); }
+    if (e.key === 'Escape') toggleInput(false);
+    if (e.key === 'Enter') {
+      let val = input.value.trim();
+      if (val) {
+        if (!val.startsWith('/') && modes[mIdx] !== 'IC') val = modes[mIdx] + ' ' + val;
+        if (typeof cef !== 'undefined') cef.emit('chat_send', val);
+      }
+      toggleInput(false);
+    }
+  });
+</script>
+</body>
+</html>

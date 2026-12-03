@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Violent Online Speedometer</title>
+<style>
+  @import url('https://googleapis.com');
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; user-select: none; }
+  body { background: transparent; overflow: hidden; color: #fff; }
+
+  .speedo {
+    position: fixed; bottom: 20px; right: 24px; width: 215px;
+    background: rgba(12, 14, 18, 0.82); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 7px;
+    display: flex; flex-direction: column; gap: 7px; padding: 10px 12px;
+  }
+  .sp-top { display: flex; align-items: baseline; justify-content: space-between; }
+  .sp-left { display: flex; align-items: baseline; gap: 5px; }
+  .sp-num { font-size: 38px; font-weight: 900; line-height: 0.9; letter-spacing: -1px; }
+  .sp-unit { font-size: 10px; font-weight: 800; color: #ff9e00; }
+  .sp-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .gear-pill { background: linear-gradient(135deg, #ffbe0b, #fb5607); color: #111; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 4px; }
+  .odo-txt { font-size: 9.5px; font-weight: 700; color: #8c93a0; }
+
+  .sp-track { width: 100%; height: 5px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+  .sp-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #ffbe0b, #ff5400); border-radius: 4px; transition: width 0.08s linear; }
+  .sp-fill.over300 { background: linear-gradient(90deg, #ff6d00, #ff1e1e); box-shadow: 0 0 8px rgba(255, 30, 30, 0.6); }
+
+  .sp-bars { display: flex; flex-direction: column; gap: 5px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.07); }
+  .bar-item { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+  .bar-lbl { font-size: 9px; font-weight: 800; color: #8c93a0; width: 28px; }
+  .bar-track { flex: 1; height: 4px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.2s; }
+  .bar-num { font-size: 10px; font-weight: 800; width: 26px; text-align: right; }
+  .fod { background: #ff9e00; }
+  .hp  { background: #ff3b3b; }
+
+  .sp-icons { display: flex; justify-content: space-between; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.07); }
+  .ic { font-size: 8.5px; font-weight: 800; padding: 2px 5px; border-radius: 4px; background: rgba(255,255,255,0.05); color: #6c757d; }
+  .ic.eng  { background: rgba(255, 158, 0, 0.16); color: #ffbe0b; }
+  .ic.lgt  { background: rgba(58, 134, 255, 0.18); color: #66a3ff; }
+  .ic.lock { background: rgba(255, 59, 59, 0.16); color: #ff595e; }
+  .ic.belt { background: rgba(6, 214, 160, 0.16); color: #06d6a0; }
+</style>
+</head>
+<body>
+<div class="speedo">
+  <div class="sp-top">
+    <div class="sp-left"><span class="sp-num" id="speedVal">0</span><span class="sp-unit">КМ/Ч</span></div>
+    <div class="sp-right"><span class="gear-pill" id="gearVal">N</span><span class="odo-txt"><b id="odoVal">0</b> КМ</span></div>
+  </div>
+  <div class="sp-track"><div class="sp-fill" id="speedBar"></div></div>
+  <div class="sp-bars">
+    <div class="bar-item"><span class="bar-lbl">ТОПЛ</span><div class="bar-track"><div class="bar-fill fod" id="fuelBar" style="width:100%"></div></div><span class="bar-num" id="fuelVal">100л</span></div>
+    <div class="bar-item"><span class="bar-lbl">ХП</span><div class="bar-track"><div class="bar-fill hp" id="hpBar" style="width:100%"></div></div><span class="bar-num" id="hpVal">100%</span></div>
+  </div>
+  <div class="sp-icons">
+    <span class="ic" id="icEng">ДВИГ</span>
+    <span class="ic" id="icLgt">ФАРЫ</span>
+    <span class="ic" id="icLock">ДВЕРИ</span>
+    <span class="ic" id="icBelt">РЕМЕНЬ</span>
+  </div>
+</div>
+<script>
+  function updateSpeedo(speed, gear, fuel, maxFuel, hp, odo, eng, lights, locked, belt) {
+    speed = Math.max(0, Math.round(speed));
+    document.getElementById('speedVal').innerText = speed;
+    const pct = speed <= 300 ? (speed / 300) * 82 : 82 + Math.min(18, ((speed - 300) / 150) * 18);
+    const bar = document.getElementById('speedBar');
+    bar.style.width = pct + '%';
+    bar.classList.toggle('over300', speed >= 300);
+
+    document.getElementById('gearVal').innerText = gear;
+    document.getElementById('odoVal').innerText = Math.floor(odo).toLocaleString('ru-RU');
+    document.getElementById('fuelBar').style.width = Math.max(0, Math.min(100, (fuel / (maxFuel || 100)) * 100)) + '%';
+    document.getElementById('fuelVal').innerText = Math.round(fuel) + 'л';
+    document.getElementById('hpBar').style.width = Math.max(0, Math.min(100, hp)) + '%';
+    document.getElementById('hpVal').innerText = Math.round(hp) + '%';
+
+    document.getElementById('icEng').classList.toggle('eng', Boolean(eng));
+    document.getElementById('icLgt').classList.toggle('lgt', Boolean(lights));
+    document.getElementById('icLock').classList.toggle('lock', Boolean(locked));
+    document.getElementById('icBelt').classList.toggle('belt', Boolean(belt));
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Violent Online Radar Frame</title>
+<style>
+  @import url('https://googleapis.com');
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; user-select: none; }
+  body { background: transparent; overflow: hidden; color: #fff; }
+
+  .radar-wrap { position: fixed; bottom: 20px; left: 24px; width: 175px; display: flex; flex-direction: column; gap: 6px; }
+  .radar-frame {
+    position: relative; width: 175px; height: 150px; border-radius: 7px;
+    border: 2px solid rgba(12, 14, 18, 0.92);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 8px 24px rgba(0, 0, 0, 0.65);
+    background: transparent; pointer-events: none;
+  }
+  .corner { position: absolute; width: 12px; height: 12px; border-color: #ff9e00; border-style: solid; }
+  .c-tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; border-radius: 2px 0 0 0; }
+  .c-tr { top: 4px; right: 4px; border-width: 2px 2px 0 0; border-radius: 0 2px 0 0; }
+  .c-bl { bottom: 4px; left: 4px; border-width: 0 0 2px 2px; border-radius: 0 0 0 2px; }
+  .c-br { bottom: 4px; right: 4px; border-width: 0 2px 2px 0; border-radius: 0 0 2px 0; }
+
+  .loc-bar {
+    width: 100%; background: rgba(12, 14, 18, 0.85); border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 6px; padding: 5px 8px; display: flex; align-items: center; justify-content: center;
+  }
+  .loc-city { font-size: 10px; font-weight: 800; color: #ffbe0b; letter-spacing: 0.7px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div class="radar-wrap">
+  <div class="radar-frame">
+    <div class="corner c-tl"></div><div class="corner c-tr"></div>
+    <div class="corner c-bl"></div><div class="corner c-br"></div>
+  </div>
+  <div class="loc-bar"><span class="loc-city" id="cityName">ГОРОД ЮЖНЫЙ</span></div>
+</div>
+<script>
+  function updateCity(city) { document.getElementById('cityName').innerText = city; }
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Violent Online HUD</title>
+<style>
+  @import url('https://googleapis.com');
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; user-select: none; }
+  body { background: transparent; overflow: hidden; color: #fff; }
+
+  .hud { position: fixed; top: 20px; right: 24px; width: 195px; display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+  .top { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; }
+  .pill { background: rgba(12, 14, 18, 0.82); padding: 4px 7px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.08); color: #d0d4dc; }
+  .id-box { background: linear-gradient(135deg, #ffbe0b, #fb5607); color: #111; padding: 4px 6px; border-radius: 5px; font-weight: 900; }
+
+  .brand { display: flex; align-items: center; gap: 7px; margin: 1px 0; }
+  .brand svg { width: 38px; height: 38px; filter: drop-shadow(0 3px 10px rgba(255,140,0,0.35)); overflow: visible; }
+  .brand-title { font-size: 16px; font-weight: 900; letter-spacing: 0.5px; line-height: 1; text-shadow: 0 2px 8px rgba(0,0,0,0.8); }
+  .brand-sub { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+  .brand-sub span { font-size: 10px; font-weight: 800; letter-spacing: 1.8px; color: #ff9e00; }
+  .mult-tag { background: linear-gradient(135deg, #ffbe0b, #ff6d00); color: #111; font-size: 8.5px; font-weight: 900; padding: 1px 5px; border-radius: 3px; }
+
+  .bars { width: 100%; display: flex; flex-direction: column; gap: 5px; background: rgba(12, 14, 18, 0.82); padding: 7px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.08); }
+  .bar-item { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+  .bar-lbl { font-size: 9px; font-weight: 800; color: #8c93a0; width: 22px; }
+  .bar-track { flex: 1; height: 4px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.25s; }
+  .bar-num { font-size: 10px; font-weight: 800; width: 22px; text-align: right; }
+
+  .hp { width: 100%; background: #ff3b3b; }
+  .arm { width: 0%; background: #3a86ff; }
+  .fod { width: 100%; background: #ff9e00; }
+
+  .wallet { width: 100%; background: rgba(12, 14, 18, 0.82); padding: 6px 9px; border-radius: 7px; border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: flex-end; font-size: 14px; font-weight: 800; }
+  .bottom { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+  .stars { display: flex; gap: 2px; font-size: 12px; color: rgba(255,255,255,0.15); }
+  .stars .on { color: #ffbe0b; text-shadow: 0 0 6px rgba(255,190,11,0.8); }
+  .gz { font-size: 9px; font-weight: 800; color: #06d6a0; letter-spacing: 0.4px; display: none; }
+</style>
+</head>
+<body>
+<div class="hud">
+  <div class="top">
+    <div class="pill" id="time">00:00 01.01</div>
+    <div class="pill" id="nickname">Player</div>
+    <div class="id-box" id="playerid">0</div>
+  </div>
+  <div class="brand">
+    <svg viewBox="0 0 110 110" fill="none" xmlns="http://w3.org">
+      <defs><linearGradient id="g1" x1="20" y1="20" x2="80" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#FFE047"/><stop offset="100%" stop-color="#FF6D00"/></linearGradient></defs>
+      <path d="M14 28 L39 22 L47 65 L65 18 L92 22 L54 98 L26 96 Z" fill="#14161C"/>
+      <path d="M21 25 L43 21 L50 62 L68 17 L91 21 L56 93 L34 92 Z" fill="url(#g1)" stroke="#FFF59D" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M17 20 C18 7, 34 2, 46 14 L44 20 L18 24 Z" fill="#E63946"/>
+      <rect x="14" y="18" width="33" height="6.5" rx="3" transform="rotate(-10 14 18)" fill="#FFF"/>
+      <circle cx="48" cy="13" r="4" fill="#FFF"/>
+    </svg>
+    <div>
+      <div class="brand-title">VIOLENT</div>
+      <div class="brand-sub"><span>ONLINE</span><div class="mult-tag" id="multTag">X2</div></div>
+    </div>
+  </div>
+  <div class="bars">
+    <div class="bar-item"><span class="bar-lbl">HP</span><div class="bar-track"><div class="bar-fill hp" id="hp-bar"></div></div><span class="bar-num" id="hp-text">100</span></div>
+    <div class="bar-item"><span class="bar-lbl">ARM</span><div class="bar-track"><div class="bar-fill arm" id="arm-bar"></div></div><span class="bar-num" id="arm-text">0</span></div>
+    <div class="bar-item"><span class="bar-lbl">EAT</span><div class="bar-track"><div class="bar-fill fod" id="hunger-bar"></div></div><span class="bar-num" id="hunger-text">100</span></div>
+  </div>
+  <div class="wallet"><span id="money">0 ₽</span></div>
+  <div class="bottom">
+    <div class="stars" id="wantedBox"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+    <span class="gz" id="gzBadge">SAFE ZONE</span>
+  </div>
+</div>
+<script>
+  function updateClock() {
+    const msk = new Date(Date.now() + (new Date().getTimezoneOffset() + 180) * 60000);
+    const p = n => String(n).padStart(2, '0');
+    document.getElementById('time').innerText = `${p(msk.getHours())}:${p(msk.getMinutes())} ${p(msk.getDate())}.${p(msk.getMonth()+1)}`;
+  }
+  updateClock(); setInterval(updateClock, 1000);
+
+  function updateHUD(hp, arm, hunger, money, wanted, isGZ) {
+    document.getElementById('hp-text').innerText = hp; document.getElementById('hp-bar').style.width = hp + '%';
+    document.getElementById('arm-text').innerText = arm; document.getElementById('arm-bar').style.width = arm + '%';
+    document.getElementById('hunger-text').innerText = hunger; document.getElementById('hunger-bar').style.width = hunger + '%';
+    document.getElementById('money').innerText = Number(money).toLocaleString('ru-RU') + ' ₽';
+    document.querySelectorAll('#wantedBox span').forEach((s, i) => s.classList.toggle('on', i < wanted));
+    document.getElementById('gzBadge').style.display = isGZ ? 'inline' : 'none';
+  }
+  function setPlayerInfo(n, id) { document.getElementById('nickname').innerText = n; document.getElementById('playerid').innerText = id; }
+  function setMultiplier(m) { const el = document.getElementById('multTag'); el.style.display = m > 1 ? 'inline-block' : 'none'; el.innerText = 'X' + m; }
+</script>
+</body>
+</html>
